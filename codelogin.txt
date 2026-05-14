@@ -1,0 +1,125 @@
+import { useState } from "react";
+
+function Login({ handleLogin }) {
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    // 1️⃣ Empty validation
+    if (!email || !password) {
+      setError("All fields are required");
+      return;
+    }
+    
+    //Import Part: Send data to App.jsx for checking
+    handleLogin(email, password);
+
+     // after submit munadi irrutha error message clear panna
+    setError("");
+    // after submit munadi irrutha inputs sa clear panna(Clear input fields)
+    setEmail("");
+    setPassword("");
+
+  };
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "40px" }}>
+      <h2>Login</h2>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <form onSubmit={handleSubmit}>
+
+        <input
+          type="email"
+          placeholder="Enter Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <br /><br />
+
+        <input
+          type="password"
+          placeholder="Enter Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <br /><br />
+
+        <button type="submit">Login</button>
+
+      </form>
+    </div>
+  );
+}
+
+export default Login;
+===================================================================================================================================
+register
+import { useState } from "react";
+
+function Register({ addUserToList }) {
+
+  const [email, setEmail] = useState("");//email data va store pannna
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+
+    //  Empty check
+    if (!email || !password) {
+      setError("All fields are required");
+      return;
+    }
+
+    // Password length check
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
+    // after submit munadi irrutha error message clear panna
+    setError("");
+    // after submit munadi irrutha inputs sa clear panna(Clear input fields)
+    setEmail("");
+    setPassword("");
+     // important part:register la irruthu app.jsx ku data sent panrom
+    addUserToList({ email, password });
+  };
+
+  return (
+    <div className="flex flex-col items-center">
+      <h2>Register</h2>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <form onSubmit={handleRegister}>
+
+        <input
+          type="email"
+          placeholder="Enter Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Enter Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+    
+
+        <button type="submit">Register</button>
+
+      </form>
+    </div>
+  );
+}
+
+export default Register;

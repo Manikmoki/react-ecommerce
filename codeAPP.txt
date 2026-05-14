@@ -1,0 +1,106 @@
+App.jsx
+// import { useState } from 'react'
+// import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+// import Layout from './layout/Layout'
+// import Auth from './Page/Auth'
+// import Home from './Page/Home'
+// import Product from './Component/Product'
+// import ProductDetails from './Component/ProductDetails'
+// import ProductList from './Component/ProductList'
+// import '../node_modules/bootstrap/dist/css/bootstrap.min.css'
+
+// // 🔹 Move everything that needs useNavigate into a child component
+// function AppRoutes() {
+//   const navigate = useNavigate(); // ✅ Now inside BrowserRouter
+
+//   const [users, setUsers] = useState([
+//     { email: "test@gmail.com", password: "123456" }
+//   ])
+
+//   const addUserToList = (newUser) => {
+//     setUsers([...users, newUser])
+//     alert("Signup successful! Now login.")
+//   }
+
+//   const handleLogin = (email, password) => {
+//     const foundUser = users.find(
+//       (user) => user.email === email && user.password === password
+//     )
+//     if (foundUser) {
+//       const token = Math.random().toString(36).substring(2)
+//       localStorage.setItem("token", token)
+//       alert("Login Successful")
+//       navigate("/product") // ✅ Works now
+//     } else {
+//       alert("Invalid Email or Password")
+//     }
+//   }
+
+//   const ProtectedRoute = ({ children }) => {
+//     const token = localStorage.getItem("token")
+//     return token ? children : <Navigate to="/auth" />
+//   }
+
+//   return (
+//       <Layout>
+//     <Routes>
+//       <Route path="/" element={<Home />} />
+//       <Route path="/auth" element={<Auth handleLogin={handleLogin} addUserToList={addUserToList} />} />
+//       <Route
+//         path="/product"
+//         element={
+//           <ProtectedRoute>
+          
+//               <Product />
+          
+//           </ProtectedRoute>
+//         }
+//       >
+//         <Route index element={<ProductList />} />
+//         <Route path="list" element={<ProductList />} />
+//         <Route path="details" element={<ProductDetails />} />
+//       </Route>
+//     </Routes>
+//     </Layout>
+//   )
+// }
+
+// // 🔹 App just wraps with BrowserRouter
+// function App() {
+//   return (
+//     <BrowserRouter>
+//       <AppRoutes />
+//     </BrowserRouter>
+//   )
+// }
+====================================================================================================================
+Layout.jsx
+// export default App
+import React from 'react';
+import Header from '../Component/Header';
+// import Footer from '../components/Footer'
+import { useNavigate } from 'react-router-dom';
+
+export default function Layout({ children }) {
+  const navigate = useNavigate();
+  // 🔹 Logout
+  const handleLogout = () => {
+    localStorage.removeItem("token")
+    navigate("/login")
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      {/* Header always visible */}
+       <Header handleLogout={handleLogout} />
+
+      {/* Page content scrolls */}
+      <main className="flex-1 overflow-y-auto">
+        {children}
+      </main>
+
+      {/* Footer always visible */}
+      {/* <Footer /> */}
+    </div>
+  );
+}

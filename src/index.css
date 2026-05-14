@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+.font-kaushan {
+   font-family: "Pacifico", cursive;
+}
+.font-Mrhavil{
+    font-family: "Mr De Haviland", cursive;
+  
+}
+.font-lora{
+  font-family: "Lora", serif;
+}
+.font-moda{
+font-family: "Bodoni Moda", serif;
+
+}
+.font-caveat{
+  font-family: 'Caveat', cursive;
+
+}

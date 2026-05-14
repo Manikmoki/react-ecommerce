@@ -1,0 +1,179 @@
+App.jsx
+import { useState } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import Layout from './layout/Layout'
+import Auth from './Page/Auth'
+import Home from './Page/Home'
+import Product from './Page/Product'
+import ProductDetails from './Component/ProductDetails'
+import ProductList from './Component/ProductList'
+import '../node_modules/bootstrap/dist/css/bootstrap.min.css'
+
+// 🔹 Move everything that needs useNavigate into a child component
+function AppRoutes() {
+  const navigate = useNavigate(); // ✅ Now inside BrowserRouter
+
+  const [users, setUsers] = useState([
+    { email: "test@gmail.com", password: "123456" }
+  ])
+
+  const addUserToList = (newUser) => {
+    setUsers([...users, newUser])
+    alert("Signup successful! Now login.")
+    console.log(users)
+  }
+
+  const handleLogin = (email, password) => {
+    const foundUser = users.find(
+      (user) => user.email === email && user.password === password
+    )
+    if (foundUser) {
+      const token = Math.random().toString(36).substring(2)
+      localStorage.setItem("token", token)
+      console.log(token)
+      alert("Login Successful")
+      navigate("/") 
+    } else {
+      alert("Invalid Email or Password")
+    }
+  }
+
+  const ProtectedRoute = ({ children }) => {
+    const token = localStorage.getItem("token")
+    return token ? children : <Navigate to="/auth" />
+  }
+
+
+  return (
+    <>
+      {/* ✅ Auth page - NO Layout, NO header */}
+      <Routes>
+        <Route path="/auth" element={<Auth handleLogin={handleLogin} addUserToList={addUserToList} />} />
+
+        {/* ✅ All other pages - WITH Layout and header */}
+        <Route path="/*" element={
+          <Layout>
+            <Routes>
+              <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+              <Route path="/product" element={<ProtectedRoute><Product /></ProtectedRoute>}>
+                <Route index element={<ProductList />} />
+                <Route path="list" element={<ProductList />} />
+                 <Route path=":productId" element={<ProductDetails />} />
+              </Route>
+              <Route path="*" element={<Navigate to="/auth" />} />
+            </Routes>
+          </Layout>
+        } />
+      </Routes>
+    </>
+  )
+}
+
+// 🔹 App just wraps with BrowserRouter
+function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  )
+}
+
+export default App
+
+
+==============================================================
+ProductList.jsx
+
+import React, { useEffect, useState } from 'react'
+import Button from 'react-bootstrap/Button';
+import Card from 'react-bootstrap/Card';
+
+export default function ProductList() {
+
+  const [items, setItems] = useState([]);
+
+useEffect(() => {
+//   fetch("https://developerapis.vercel.app/api/products/prod-101")
+  fetch("https://developerapis.vercel.app/api/products")
+    .then(res => res.json())
+    .then(data => {
+      console.log("FULL DATA:", data);
+      console.log("FIRST PRODUCT:", data[0]); // check first item
+      setItems(data);
+    })
+    .catch(err => console.log(err));
+}, []);
+
+
+  return (
+    <div>
+      <h1>Product List</h1>
+
+      <section className='max-w-6xl mx-auto flex flex-wrap bg-black/20 gap-5 justify-center p-5'>
+
+        {items.map((item) => (
+          <Card key={item.id} style={{ width: '18rem' }}>
+
+            <Card.Img variant="top"  src={`https://developerapis.vercel.app${item.image}`}  />
+
+            <Card.Body>
+              <Card.Title>{item.title}</Card.Title>
+
+              <Card.Text>
+                ID: {item.id}
+              </Card.Text>
+
+              <Button variant="primary">View</Button>
+            </Card.Body>
+
+          </Card>
+        ))}
+
+      </section>
+    </div>
+  )
+}
+===========================================================
+ProductDetails.jsx
+import React from 'react'
+import { Link } from 'react-router-dom'
+export default function ProductDetails() {
+  return (
+    <div>
+      <Link to="/product">Product</Link>
+      <h1>ProductDetails</h1>
+    </div>
+  )
+}
+=====================================================
+Product.jsx
+import React from 'react'
+import { Link, Outlet, useParams } from 'react-router-dom'
+
+const products = [
+  { id: 1, name: "Laptop" },
+  { id: 2, name: "Phone" },
+  { id: 3, name: "Tablet" },
+]
+
+export default function Product() {
+  const { productId } = useParams()  // ✅ if productId exists, we're on details page
+
+  return (
+    <div className='mt-25'>
+      {!productId && (  // ✅ show list only when no productId in URL
+        <>
+          <h2>Products</h2>
+          <ul>
+            {products.map((p) => (
+              <li key={p.id}>
+                <Link to={`/product/${p.id}`}>{p.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Outlet />  {/* ✅ renders ProductDetails when /product/1 */}
+    </div>
+  )
+}
